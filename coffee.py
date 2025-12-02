@@ -1,47 +1,38 @@
-class Order:
-    all = []   # Stores every Order instance
+from order import Order
 
-    def __init__(self, customer, coffee, price):
-        self.customer = customer
-        self.coffee = coffee
-        self.price = price
+class Coffee:
+    def __init__(self, name):
+        self.name = name
 
-        Order.all.append(self)
-
-    # CUSTOMER PROPERTY
+    
     @property
-    def customer(self):
-        return self._customer
+    def name(self):
+        return self._name
 
-    @customer.setter
-    def customer(self, value):
-        from customer import Customer
-        if isinstance(value, Customer):
-            self._customer = value
+    @name.setter
+    def name(self, value):
+        if isinstance(value, str) and len(value) >= 3:
+            self._name = value
         else:
-            raise ValueError("customer must be an instance of Customer.")
+            raise ValueError("Coffee name must be a string with at least 3 characters.")
 
-    # COFFEE PROPERTY
-    @property
-    def coffee(self):
-        return self._coffee
+    # RELATIONSHIPS
+    def orders(self):
+        """Return all Order instances for this coffee."""
+        return [order for order in Order.all if order.coffee == self]
 
-    @coffee.setter
-    def coffee(self, value):
-        from coffee import Coffee
-        if isinstance(value, Coffee):
-            self._coffee = value
-        else:
-            raise ValueError("coffee must be an instance of Coffee.")
+    def customers(self):
+        """Return unique Customer instances that ordered this coffee."""
+        return list({order.customer for order in self.orders()})
 
-    # PRICE PROPERTY
-    @property
-    def price(self):
-        return self._price
+    # AGGREGATE METHODS
+    def num_orders(self):
+        """Return number of orders for this coffee."""
+        return len(self.orders())
 
-    @price.setter
-    def price(self, value):
-        if isinstance(value, (int, float)) and 1.0 <= value <= 10.0:
-            self._price = value
-        else:
-            raise ValueError("price must be a float between 1.0 and 10.0.")
+    def average_price(self):
+        """Return the average price of this coffee based on all orders."""
+        orders = self.orders()
+        if not orders:
+            return 0
+        return sum(order.price for order in orders) / len(orders)
